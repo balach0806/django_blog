@@ -1,42 +1,33 @@
-from django.shortcuts import render
-from django.http import Http404
+import re
+from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator
-from .data import POSTS, CATEGORIES
-
-def get_published_post_or_404(post_slug):
-    post = next((p for p in POSTS if p.get('slug') == post_slug), None)
-    if not post or not post.get('is_published'):
-        raise Http404("Публикация не найдена")
-    return post
+from .models import Post, Category
 
 def post_list(request):
-    search_query = request.GET.get("q", "").strip()
-    category_name = request.GET.get("cat", "").strip()
+    q = request.GET.get('q', '').strip()
+    cat = request.GET.get('cat', '').strip()
 
-    published_posts = [post for post in POSTS if post.get('is_published')]
+    posts_list = Post.objects.all().order_by('-id')
 
-    if category_name:
-        published_posts = [
-            post for post in published_posts
-            if post.get('category', {}).get('name') == category_name
-        ]
+    if cat:
+        posts_list = posts_list.filter(category__name=cat)
 
-    if search_query:
-        published_posts = [
-            post for post in published_posts
-            if search_query.lower() in post.get('title', '').lower()
-        ]
+    if q:
+        posts_list = posts_list.filter(title__iregex=r'(?i)' + re.escape(q))
 
-    paginator = Paginator(published_posts, 5)
+    paginator = Paginator(posts_list, 5)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
+
+    categories = Category.objects.all()
+
     context = {
-        'page_title': "Лента публикаций",
+        'page_title': 'Список публикаций',
         'posts': page_obj,
         'page_obj': page_obj,
-        'categories': CATEGORIES,
-        'q': search_query,
-        'cat': category_name,
+        'categories': categories,
+        'q': q,
+        'cat': cat,
     }
 
     if request.htmx:
@@ -44,13 +35,13 @@ def post_list(request):
 
     return render(request, 'blog/post_list.html', context)
 
-def about(request):
-    return render(request, 'blog/about.html')
-
 def post_detail(request, post_slug):
-    post = get_published_post_or_404(post_slug)
+    post = get_object_or_404(Post, slug=post_slug)
     return render(request, 'blog/post_detail.html', {'post': post})
 
 def post_card_fragment(request, post_slug):
-    post = get_published_post_or_404(post_slug)
+    post = get_object_or_404(Post, slug=post_slug)
     return render(request, 'blog/post_card_include.html', {'post': post})
+
+def about(request):
+    return render(request, 'blog/about.html')
