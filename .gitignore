@@ -1,6 +1,6 @@
 *.pyc
 *__pycache__/*
-*.sqlite3
+*_ferst.sqlite3
 .venv
 .env
-
+*.sqlite3
