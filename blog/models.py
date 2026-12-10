@@ -38,8 +38,8 @@ class Post(models.Model):
     tags = models.ManyToManyField(Tag, blank=True, related_name="posts")
 
     class Meta:
-        verbose_name = "Публикация"
-        verbose_name_plural = "Публикации"
+        verbose_name = "Блок"
+        verbose_name_plural = "Блоки"
         ordering = ["-id"]
 
     def __str__(self):
