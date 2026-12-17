@@ -1,6 +1,7 @@
 *.pyc
 *__pycache__/*
 *_ferst.sqlite3
-.venv
 .env
 *.sqlite3
+.venv
+*.db_2.sqlite3
